@@ -105,12 +105,18 @@ $ seq 1 1000000 > myfile.csv
 $ q "select sum(c1),count(*) from myfile.csv where c1 % 3 = 0"
 166666833333 333333
 
-# Use q to query from stdin
-$ ps -ef | q -b -H "SELECT UID, COUNT(*) cnt FROM - GROUP BY UID ORDER BY cnt DESC LIMIT 3"
+# Use q to query from stdin. Give the ps column a known header.
+$ ps -e -o user=USERNAME | q -b -H "SELECT USERNAME, COUNT(*) cnt FROM - GROUP BY USERNAME ORDER BY cnt DESC LIMIT 3"
 501 288
 0   115
 270 17
 ```
+
+The numeric file in the first example has no header, so q uses the column name
+`c1`. If it fails with `Bad header row`, check whether `skip_header=true` is set in
+`~/.qrc` or `.qrc` in the current directory. To run that example without either
+configuration file, prefix the q command with `QRC_FILENAME=None`. The `ps`
+example instead passes `-H` explicitly so q uses the named header, `USERNAME`.
 
 ### Auto-caching Examples
 

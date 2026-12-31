@@ -4895,6 +4895,29 @@ class FormattingTests(AbstractQTestCase):
 
 class SqlTests(AbstractQTestCase):
 
+    def test_replace_consecutive_spaces(self):
+        tmpfile = self.create_file_with_data(six.b("a  b  c,asdf\n"))
+        self.addCleanup(self.cleanup, tmpfile)
+        cmd = Q_EXECUTABLE + " -d , \"select replace(c1, '  ', 'x') from %s\"" % tmpfile.name
+        retcode, o, e = run_command(cmd)
+
+        self.assertEqual(retcode, 0, e)
+        self.assertEqual(o, [six.b("axbxc")])
+
+    def test_whitespace_in_escaped_sql_literal(self):
+        cmd = Q_EXECUTABLE + " -d , \"select 'it''s  a\tjoin test'\""
+        retcode, o, e = run_command(cmd)
+
+        self.assertEqual(retcode, 0, e)
+        self.assertEqual(o, [six.b("it's  a\tjoin test")])
+
+    def test_whitespace_in_quoted_alias(self):
+        cmd = Q_EXECUTABLE + ' -d , -O \'select 1 as "two  words"\''
+        retcode, o, e = run_command(cmd)
+
+        self.assertEqual(retcode, 0, e)
+        self.assertEqual(o, [six.b("two  words"), six.b("1")])
+
     def test_find_example(self):
         tmpfile = self.create_file_with_data(find_output)
         cmd = Q_EXECUTABLE + ' "select c5,c6,sum(c7)/1024.0/1024 as total from %s group by c5,c6 order by total desc"' % tmpfile.name

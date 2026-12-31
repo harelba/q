@@ -855,8 +855,9 @@ class Sql(object):
 
         # Holds original SQL
         self.sql = sql
-        # Holds sql parts
-        self.sql_parts = sql.split()
+        # Split on whitespace outside quoted strings and identifiers. Adjacent
+        # quoted spans (including SQL's doubled quotes) stay in the same part.
+        self.sql_parts = re.findall(r"""(?:'[^']*'|"[^"]*"|\S)+""", sql)
         self.data_streams = data_streams
 
         self.qtable_metadata_dict = OrderedDict()

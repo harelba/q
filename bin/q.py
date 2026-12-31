@@ -189,7 +189,8 @@ class StrictPercentile(object):
     def step(self,value,p):
         if self.p is None:
           self.p = p
-        self.values.append(value)
+        if value is not None:
+            self.values.append(value)
 
     def finalize(self):
         if len(self.values) == 0 or (self.p < 0 or self.p > 1):

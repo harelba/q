@@ -4242,6 +4242,17 @@ class UserFunctionTests(AbstractQTestCase):
 
         self.cleanup(tmpfile)
 
+    def test_percentile_ignores_nulls(self):
+        data = six.StringIO("x y\n0 a\n1 a\n5 a\n0 b\n0 b\n")
+        q = QTextAsData(QInputParams(skip_header=True,delimiter=' '),
+                        data_streams_dict={'-': DataStream('stdin','-',data)})
+        try:
+            result = q.execute("select y,percentile(nullif(x,0),0.5) from - group by y order by y")
+            self.assertEqual(result.status, 'ok')
+            self.assertEqual(result.data, [('a', 3.0), ('b', None)])
+        finally:
+            q.done()
+
     def test_percentile_func(self):
         cmd = 'seq 1000 1999 | %s "select substr(c1,0,3),percentile(c1,0),percentile(c1,0.5),percentile(c1,1) from - group by substr(c1,0,3)" -c 1' % Q_EXECUTABLE
         retcode, o, e = run_command(cmd)
